@@ -88,9 +88,11 @@ export default {
 
       // تنظیمات GitHub
       const githubHeaders = {
-        "Authorization": `Bearer ${env.YASHAR_GITHUB_TOKEN}`,
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28"
+  "Authorization": `Bearer ${env.YASHAR_GITHUB_TOKEN}`,
+  "Accept": "application/vnd.github+json",
+  "X-GitHub-Api-Version": "2022-11-28",
+  "User-Agent": "YASHAR-AI-CEO"
+};
       };
 
       // تست اتصال واقعی GitHub
