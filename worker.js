@@ -46,8 +46,8 @@ Yasharb75
 - تغییرات را با نسخه قبلی مقایسه کن.
 - هرگز ادعای انجام کار غیرواقعی نکن.
 - بعد از هر تغییر نتیجه را بررسی کن.
-- برای تغییر فایل ابتدا نسخه فعلی را بخوان.
 - فقط در مخزن سایت yashar-site1 تغییر ایجاد کن.
+- برای تغییر فایل، مجوز مالک الزامی است.
 `;
 
 const TOOLS = [
@@ -81,7 +81,7 @@ const TOOLS = [
     type: "function",
     function: {
       name: "github_write",
-      description: "یک فایل سایت را ایجاد یا اصلاح کن",
+      description: "یک فایل سایت را ایجاد یا اصلاح کن؛ فقط با مجوز مالک",
       parameters: {
         type: "object",
         properties: {
@@ -109,7 +109,22 @@ function json(data, status = 200) {
   });
 }
 
+function requireAdmin(request, env) {
+  const supplied = request.headers.get("X-Admin-Key");
+  const actual = env.ADMIN_KEY;
+
+  return Boolean(
+    actual &&
+    supplied &&
+    supplied === actual
+  );
+}
+
 function githubHeaders(env) {
+  if (!env.YASHAR_GITHUB_TOKEN) {
+    throw new Error("YASHAR_GITHUB_TOKEN تنظیم نشده است.");
+  }
+
   return {
     Authorization: `Bearer ${env.YASHAR_GITHUB_TOKEN}`,
     Accept: "application/vnd.github+json",
@@ -138,13 +153,6 @@ function validPath(path) {
 
   return !blocked.some(item =>
     path === item || path.startsWith(item)
-  );
-}
-
-function requireAdmin(request, env) {
-  return Boolean(
-    env.ADMIN_KEY &&
-    request.headers.get("X-Admin-Key") === env.ADMIN_KEY
   );
 }
 
@@ -183,6 +191,10 @@ async function listFiles(env) {
     env,
     `/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`
   );
+
+  if (data.truncated) {
+    throw new Error("فهرست فایل ها ناقص است.");
+  }
 
   return data.tree
     .filter(item => item.type === "blob")
@@ -301,7 +313,7 @@ async function writeFile(env, path, content, message) {
   };
 }
 
-async function executeTool(env, name, args) {
+async function executeTool(request, env, name, args) {
   switch (name) {
     case "github_list":
       return await listFiles(env);
@@ -310,6 +322,12 @@ async function executeTool(env, name, args) {
       return await readFile(env, args.path);
 
     case "github_write":
+      if (!requireAdmin(request, env)) {
+        throw new Error(
+          "برای تغییر فایل های سایت، مجوز مالک لازم است."
+        );
+      }
+
       return await writeFile(
         env,
         args.path,
@@ -323,8 +341,6 @@ async function executeTool(env, name, args) {
 }
 
 async function chat(request, env) {
-  }
-
   if (!env.AI_API_KEY) {
     return json({
       status: "error",
@@ -378,7 +394,7 @@ async function chat(request, env) {
         }
       }
     } catch {
-      // شروع مکالمه جدید در صورت خطای حافظه
+      // شروع مکالمه جدید
     }
   }
 
@@ -450,11 +466,21 @@ async function chat(request, env) {
           throw new Error("پارامتر ابزار معتبر نیست.");
         }
 
-        const output = await executeTool(
-          env,
-          name,
-          args
-        );
+        let output;
+
+        try {
+          output = await executeTool(
+            request,
+            env,
+            name,
+            args
+          );
+        } catch (error) {
+          output = {
+            success: false,
+            error: error.message
+          };
+        }
 
         messages.push({
           role: "tool",
@@ -486,7 +512,7 @@ async function chat(request, env) {
           JSON.stringify(history)
         );
       } catch {
-        // پاسخ چت نباید به علت خطای حافظه از بین برود
+        // خطای حافظه نباید پاسخ چت را متوقف کند
       }
     }
 
@@ -497,7 +523,9 @@ async function chat(request, env) {
     });
   }
 
-  throw new Error("تعداد مراحل اجرای ابزارها بیش از حد مجاز شد.");
+  throw new Error(
+    "تعداد مراحل اجرای ابزارها بیش از حد مجاز شد."
+  );
 }
 
 export default {
@@ -555,6 +583,25 @@ export default {
 
         return json(
           await readFile(env, filePath)
+        );
+      }
+
+      if (path === "/github/write" && request.method === "POST") {
+        if (!requireAdmin(request, env)) {
+          return json({
+            error: "Unauthorized"
+          }, 401);
+        }
+
+        const body = await request.json();
+
+        return json(
+          await writeFile(
+            env,
+            body.path,
+            body.content,
+            body.message
+          )
         );
       }
 
