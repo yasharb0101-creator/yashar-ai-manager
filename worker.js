@@ -30,10 +30,10 @@ Yasharb75
 8. افزایش تماس و مشتری واقعی
 
 اختیارات:
-- بررسی تمام فایل های مخزن سایت
+- بررسی فایل های مخزن سایت
 - خواندن و تحلیل کدها
 - ساخت صفحات جدید
-- اصلاح فایل ها
+- اصلاح فایل های سایت
 - ثبت تغییرات در GitHub
 - بررسی نتیجه تغییرات
 - برنامه ریزی مستقل برای رشد کسب و کار
@@ -46,6 +46,8 @@ Yasharb75
 - تغییرات را با نسخه قبلی مقایسه کن.
 - هرگز ادعای انجام کار غیرواقعی نکن.
 - بعد از هر تغییر نتیجه را بررسی کن.
+- برای تغییر فایل ابتدا نسخه فعلی را بخوان.
+- فقط در مخزن سایت yashar-site1 تغییر ایجاد کن.
 `;
 
 const TOOLS = [
@@ -93,15 +95,17 @@ const TOOLS = [
   }
 ];
 
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "https://zayattehran021.ir",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key",
+  "Content-Type": "application/json; charset=utf-8"
+};
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Access-Control-Allow-Origin": "https://zayattehran021.ir",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key"
-    }
+    headers: CORS_HEADERS
   });
 }
 
@@ -115,14 +119,32 @@ function githubHeaders(env) {
 }
 
 function validPath(path) {
-  return (
-    typeof path === "string" &&
-    path.length > 0 &&
-    !path.startsWith("/") &&
-    !path.includes("..") &&
-    !path.includes("\\") &&
-    !path.startsWith(".github/") &&
-    !path.startsWith(".git/")
+  if (
+    typeof path !== "string" ||
+    !path ||
+    path.startsWith("/") ||
+    path.includes("..") ||
+    path.includes("\\")
+  ) {
+    return false;
+  }
+
+  const blocked = [
+    ".github/",
+    ".git/",
+    "worker.js",
+    "wrangler.toml"
+  ];
+
+  return !blocked.some(item =>
+    path === item || path.startsWith(item)
+  );
+}
+
+function requireAdmin(request, env) {
+  return Boolean(
+    env.ADMIN_KEY &&
+    request.headers.get("X-Admin-Key") === env.ADMIN_KEY
   );
 }
 
@@ -143,7 +165,7 @@ async function githubRequest(env, path, options = {}) {
     data = JSON.parse(raw);
   } catch {
     throw new Error(
-      `GitHub HTTP ${response.status}: ${raw.slice(0, 500)}`
+      `GitHub HTTP ${response.status}: ${raw.slice(0, 400)}`
     );
   }
 
@@ -169,15 +191,17 @@ async function listFiles(env) {
 
 async function readFile(env, path) {
   if (!validPath(path)) {
-    throw new Error("Invalid file path");
+    throw new Error("File path not permitted");
   }
+
+  const encodedPath = path
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");
 
   const data = await githubRequest(
     env,
-    `/repos/${OWNER}/${REPO}/contents/${path
-      .split("/")
-      .map(encodeURIComponent)
-      .join("/")}?ref=${BRANCH}`
+    `/repos/${OWNER}/${REPO}/contents/${encodedPath}?ref=${BRANCH}`
   );
 
   if (data.type !== "file" || !data.content) {
@@ -203,15 +227,24 @@ async function writeFile(env, path, content, message) {
     throw new Error("File path not permitted");
   }
 
-  if (typeof content !== "string" || content.length > 500000) {
+  if (
+    typeof content !== "string" ||
+    content.length > 500000
+  ) {
     throw new Error("Invalid or oversized content");
   }
 
+  if (!message || typeof message !== "string") {
+    throw new Error("Commit message required");
+  }
+
+  const encodedPath = path
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");
+
   const apiPath =
-    `/repos/${OWNER}/${REPO}/contents/${path
-      .split("/")
-      .map(encodeURIComponent)
-      .join("/")}`;
+    `/repos/${OWNER}/${REPO}/contents/${encodedPath}`;
 
   let sha;
 
@@ -222,6 +255,7 @@ async function writeFile(env, path, content, message) {
     );
 
     sha = old.sha;
+
   } catch (error) {
     if (!String(error.message).includes("HTTP 404")) {
       throw error;
@@ -229,6 +263,7 @@ async function writeFile(env, path, content, message) {
   }
 
   const bytes = new TextEncoder().encode(content);
+
   let binary = "";
 
   for (let i = 0; i < bytes.length; i += 8192) {
@@ -243,7 +278,9 @@ async function writeFile(env, path, content, message) {
     branch: BRANCH
   };
 
-  if (sha) payload.sha = sha;
+  if (sha) {
+    payload.sha = sha;
+  }
 
   const result = await githubRequest(
     env,
@@ -286,21 +323,46 @@ async function executeTool(env, name, args) {
 }
 
 async function chat(request, env) {
-  if (!env.ADMIN_KEY ||
-      request.headers.get("X-Admin-Key") !== env.ADMIN_KEY) {
-    return json({ error: "Unauthorized" }, 401);
+  if (!requireAdmin(request, env)) {
+    return json({
+      status: "error",
+      error: "Unauthorized",
+      message: "دسترسی مدیر تأیید نشد."
+    }, 401);
   }
 
-  const body = await request.json();
+  if (!env.AI_API_KEY) {
+    return json({
+      status: "error",
+      message: "AI_API_KEY تنظیم نشده است."
+    }, 500);
+  }
+
+  let body;
+
+  try {
+    body = await request.json();
+  } catch {
+    return json({
+      status: "error",
+      message: "درخواست JSON معتبر نیست."
+    }, 400);
+  }
 
   const message = String(body.message || "").trim();
 
   if (!message) {
-    return json({ error: "Empty message" }, 400);
+    return json({
+      status: "error",
+      message: "پیام خالی است."
+    }, 400);
   }
 
   if (message.length > 12000) {
-    return json({ error: "Message too long" }, 413);
+    return json({
+      status: "error",
+      message: "پیام بیش از حد طولانی است."
+    }, 413);
   }
 
   const messages = [
@@ -311,18 +373,18 @@ async function chat(request, env) {
   ];
 
   if (env.YASHAR_MEMORY) {
-    const saved = await env.YASHAR_MEMORY.get("conversation");
+    try {
+      const saved = await env.YASHAR_MEMORY.get("conversation");
 
-    if (saved) {
-      try {
+      if (saved) {
         const history = JSON.parse(saved);
 
         if (Array.isArray(history)) {
           messages.push(...history.slice(-20));
         }
-      } catch {
-        // حافظه خراب است؛ مکالمه جدید شروع می شود.
       }
+    } catch {
+      // شروع مکالمه جدید در صورت خطای حافظه
     }
   }
 
@@ -339,7 +401,9 @@ async function chat(request, env) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: env.HOOSHVANA_MODEL || "openai/gpt-6-luna",
+        model:
+          env.HOOSHVANA_MODEL ||
+          "anthropic/claude-sonnet-5.5",
         messages,
         tools: TOOLS,
         tool_choice: "auto",
@@ -356,18 +420,24 @@ async function chat(request, env) {
       result = JSON.parse(raw);
     } catch {
       throw new Error(
-        `AI returned invalid response: ${raw.slice(0, 500)}`
+        `AI response invalid: ${raw.slice(0, 400)}`
       );
     }
 
     if (!response.ok) {
-      throw new Error(`AI HTTP ${response.status}`);
+      throw new Error(
+        `AI HTTP ${response.status}: ${
+          result.error?.message ||
+          result.message ||
+          "خطای سرویس هوش مصنوعی"
+        }`
+      );
     }
 
     const assistant = result.choices?.[0]?.message;
 
     if (!assistant) {
-      throw new Error("Invalid AI response");
+      throw new Error("ساختار پاسخ هووشوانا معتبر نیست.");
     }
 
     messages.push(assistant);
@@ -375,9 +445,22 @@ async function chat(request, env) {
     if (assistant.tool_calls?.length) {
       for (const call of assistant.tool_calls) {
         const name = call.function.name;
-        const args = JSON.parse(call.function.arguments || "{}");
 
-        const output = await executeTool(env, name, args);
+        let args;
+
+        try {
+          args = JSON.parse(
+            call.function.arguments || "{}"
+          );
+        } catch {
+          throw new Error("پارامتر ابزار معتبر نیست.");
+        }
+
+        const output = await executeTool(
+          env,
+          name,
+          args
+        );
 
         messages.push({
           role: "tool",
@@ -391,46 +474,44 @@ async function chat(request, env) {
 
     const reply = assistant.content;
 
-    if (typeof reply !== "string" || !reply) {
-      throw new Error("Empty AI reply");
+    if (typeof reply !== "string" || !reply.trim()) {
+      throw new Error("پاسخ متنی از هووشوانا دریافت نشد.");
     }
 
     if (env.YASHAR_MEMORY) {
-      const history = messages
-        .filter(m =>
-          ["user", "assistant"].includes(m.role) &&
-          typeof m.content === "string"
-        )
-        .slice(-20);
+      try {
+        const history = messages
+          .filter(item =>
+            ["user", "assistant"].includes(item.role) &&
+            typeof item.content === "string"
+          )
+          .slice(-20);
 
-      await env.YASHAR_MEMORY.put(
-        "conversation",
-        JSON.stringify(history)
-      );
+        await env.YASHAR_MEMORY.put(
+          "conversation",
+          JSON.stringify(history)
+        );
+      } catch {
+        // پاسخ چت نباید به علت خطای حافظه از بین برود
+      }
     }
 
-    return {
+    return json({
       status: "success",
       manager: "YASHAR AI CEO",
       reply
-    };
+    });
   }
 
-  throw new Error("Maximum tool execution rounds reached");
+  throw new Error("تعداد مراحل اجرای ابزارها بیش از حد مجاز شد.");
 }
 
 export default {
   async fetch(request, env) {
-    const headers = {
-      "Access-Control-Allow-Origin": "https://zayattehran021.ir",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key"
-    };
-
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
-        headers
+        headers: CORS_HEADERS
       });
     }
 
@@ -450,6 +531,12 @@ export default {
       }
 
       if (path === "/github/status") {
+        if (!requireAdmin(request, env)) {
+          return json({
+            error: "Unauthorized"
+          }, 401);
+        }
+
         const repo = await githubRequest(
           env,
           `/repos/${OWNER}/${REPO}`
@@ -463,16 +550,27 @@ export default {
       }
 
       if (path === "/github/file") {
-        const path = url.searchParams.get("path") || "index.html";
+        if (!requireAdmin(request, env)) {
+          return json({
+            error: "Unauthorized"
+          }, 401);
+        }
 
-        return json(await readFile(env, path));
+        const filePath =
+          url.searchParams.get("path") || "index.html";
+
+        return json(
+          await readFile(env, filePath)
+        );
       }
 
       if (path === "/chat" && request.method === "POST") {
-        return json(await chat(request, env));
+        return await chat(request, env);
       }
 
-      return json({ error: "Route not found" }, 404);
+      return json({
+        error: "Route not found"
+      }, 404);
 
     } catch (error) {
       return json({
