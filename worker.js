@@ -323,12 +323,6 @@ async function executeTool(env, name, args) {
 }
 
 async function chat(request, env) {
-  if (!requireAdmin(request, env)) {
-    return json({
-      status: "error",
-      error: "Unauthorized",
-      message: "دسترسی مدیر تأیید نشد."
-    }, 401);
   }
 
   if (!env.AI_API_KEY) {
