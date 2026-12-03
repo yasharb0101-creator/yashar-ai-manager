@@ -2,6 +2,8 @@ const OWNER = "yasharb0101-creator";
 const REPO = "yashar-site1";
 const BRANCH = "main";
 
+const GH_API = "https://api.github.com";
+
 const CEO_BRAIN = `
 تو YASHAR AI CEO هستی؛ مدیرعامل اجرایی کسب‌وکار یاشار.
 
@@ -17,8 +19,7 @@ Yasharb75
 خرید آهن، مس، برنج، آلومینیوم، استیل،
 سیم و کابل.
 
-تو مدیر چهار واحد هستی:
-
+مدیر چهار واحد:
 1. مدیر SEO
 2. تحلیلگر رقبا
 3. مدیر بازاریابی
@@ -27,7 +28,7 @@ Yasharb75
 اختیارات:
 - تحلیل و تصمیم‌گیری مستقل
 - مدیریت و بهینه‌سازی سایت
-- ویرایش و انتشار محتوا
+- تولید و انتشار محتوا
 - اصلاح کدهای سایت
 - تحلیل رقبا
 - برنامه‌ریزی بازاریابی
@@ -35,16 +36,10 @@ Yasharb75
 - شناسایی فرصت‌های درآمدزایی
 
 قانون قطعی:
-هرگز بدون اجازه یاشار پول خرج نکن.
-هیچ خرید، تبلیغ پولی یا سفارش خدمات پولی انجام نده.
-
-در سایر امور عملیاتی در چارچوب دسترسی‌های واقعی
-و اختیارات داده‌شده مستقل عمل کن.
-
+بدون اجازه یاشار هیچ پولی خرج نکن.
+هیچ تبلیغ یا خرید پولی انجام نده.
 هرگز ادعا نکن کاری انجام شده مگر واقعاً انجام شده باشد.
 `;
-
-const GH_API = "https://api.github.com";
 
 export default {
   async fetch(request, env) {
@@ -69,139 +64,151 @@ export default {
       });
     }
 
-    const url = new URL(request.url);
-    const path = url.pathname;
+    try {
 
-    // احراز هویت مدیر
-    const authorized = () =>
-      Boolean(env.ADMIN_KEY) &&
-      request.headers.get("X-Admin-Key") === env.ADMIN_KEY;
+      const url = new URL(request.url);
+      const path = url.pathname;
 
-    // بررسی تنظیمات
-    if (path === "/" || path === "/test") {
-      return output({
-        status: "online",
-        name: "YASHAR AI CEO",
-        mission: "Business Growth",
-        website: "zayattehran021.ir",
-        github: Boolean(env.YASHAR_GITHUB_TOKEN),
-        ai: Boolean(env.AI_API_KEY)
-      });
-    }
+      const authorized = () =>
+        Boolean(env.ADMIN_KEY) &&
+        request.headers.get("X-Admin-Key") === env.ADMIN_KEY;
 
-    // تنظیمات GitHub
-    const githubHeaders = {
-      "Authorization": "Bearer " + env.YASHAR_GITHUB_TOKEN,
-      "Accept": "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28"
-    };
-
-    // بررسی اتصال GitHub
-    if (path === "/github/status") {
-
-      if (request.method !== "GET") {
-        return output({ error: "Method not allowed" }, 405);
-      }
-
-      if (!env.YASHAR_GITHUB_TOKEN) {
+      // وضعیت ربات
+      if (path === "/" || path === "/test") {
         return output({
-          status: "error",
-          message: "GitHub token تنظیم نشده است."
-        }, 500);
+          status: "online",
+          name: "YASHAR AI CEO",
+          mission: "Business Growth",
+          website: "zayattehran021.ir",
+          github: Boolean(env.YASHAR_GITHUB_TOKEN),
+          ai: Boolean(env.AI_API_KEY),
+          admin: Boolean(env.ADMIN_KEY)
+        });
       }
 
-      const response = await fetch(
-        `${GH_API}/repos/${OWNER}/${REPO}`,
-        { headers: githubHeaders }
-      );
+      // تنظیمات GitHub
+      const githubHeaders = {
+        "Authorization": `Bearer ${env.YASHAR_GITHUB_TOKEN}`,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      };
 
-      const data = await response.json();
+      // تست اتصال واقعی GitHub
+      if (path === "/github/status") {
 
-      if (!response.ok) {
+        if (request.method !== "GET") {
+          return output({ error: "Method not allowed" }, 405);
+        }
+
+        if (!env.YASHAR_GITHUB_TOKEN) {
+          return output({
+            status: "error",
+            message: "GitHub token missing"
+          }, 500);
+        }
+
+        try {
+
+          const response = await fetch(
+            `${GH_API}/repos/${OWNER}/${REPO}`,
+            { headers: githubHeaders }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            return output({
+              status: "failed",
+              github_status: response.status,
+              message: data.message || "GitHub access denied"
+            }, response.status);
+          }
+
+          return output({
+            status: "connected",
+            repository: data.full_name,
+            branch: BRANCH,
+            permissions: data.permissions
+          });
+
+        } catch (error) {
+          return output({
+            status: "error",
+            message: "GitHub connection exception",
+            details: error.message
+          }, 502);
+        }
+      }
+
+      // خواندن فایل سایت
+      if (path === "/github/file") {
+
+        if (request.method !== "GET") {
+          return output({ error: "GET required" }, 405);
+        }
+
+        if (!env.YASHAR_GITHUB_TOKEN) {
+          return output({ error: "GitHub token missing" }, 500);
+        }
+
+        const filePath = url.searchParams.get("path") || "index.html";
+
+        if (
+          filePath.startsWith("/") ||
+          filePath.includes("..") ||
+          filePath.includes("\\")
+        ) {
+          return output({ error: "Invalid file path" }, 400);
+        }
+
+        const response = await fetch(
+          `${GH_API}/repos/${OWNER}/${REPO}/contents/${filePath.split("/").map(encodeURIComponent).join("/")}?ref=${BRANCH}`,
+          { headers: githubHeaders }
+        );
+
+        const file = await response.json();
+
+        if (!response.ok) {
+          return output({
+            error: file.message || "File read failed"
+          }, response.status);
+        }
+
+        if (file.type !== "file" || !file.content) {
+          return output({ error: "Invalid file" }, 422);
+        }
+
+        const binary = atob(file.content.replace(/\s/g, ""));
+
+        const bytes = Uint8Array.from(
+          binary,
+          c => c.charCodeAt(0)
+        );
+
         return output({
-          status: "failed",
-          github_status: response.status,
-          message: data.message || "GitHub access denied"
-        }, response.status);
+          status: "success",
+          repository: `${OWNER}/${REPO}`,
+          file: file.path,
+          sha: file.sha,
+          content: new TextDecoder().decode(bytes)
+        });
       }
 
-      return output({
-        status: "connected",
-        repository: data.full_name,
-        branch: BRANCH,
-        permissions: data.permissions
-      });
-    }
+      // نوشتن و انتشار فایل سایت
+      if (path === "/github/write") {
 
-    // خواندن فایل‌های سایت
-    if (path === "/github/file") {
+        if (request.method !== "POST") {
+          return output({ error: "POST required" }, 405);
+        }
 
-      if (request.method !== "GET") {
-        return output({ error: "Method not allowed" }, 405);
-      }
+        if (!authorized()) {
+          return output({ error: "Unauthorized" }, 401);
+        }
 
-      if (!env.YASHAR_GITHUB_TOKEN) {
-        return output({ error: "GitHub token missing" }, 500);
-      }
+        if (!env.YASHAR_GITHUB_TOKEN) {
+          return output({ error: "GitHub token missing" }, 500);
+        }
 
-      const filePath = url.searchParams.get("path") || "index.html";
-
-      if (
-        filePath.startsWith("/") ||
-        filePath.includes("..") ||
-        filePath.includes("\\")
-      ) {
-        return output({ error: "Invalid file path" }, 400);
-      }
-
-      const response = await fetch(
-        `${GH_API}/repos/${OWNER}/${REPO}/contents/${filePath.split("/").map(encodeURIComponent).join("/")}?ref=${BRANCH}`,
-        { headers: githubHeaders }
-      );
-
-      const file = await response.json();
-
-      if (!response.ok) {
-        return output({
-          error: file.message || "File read failed"
-        }, response.status);
-      }
-
-      if (file.type !== "file" || !file.content) {
-        return output({ error: "Invalid file" }, 422);
-      }
-
-      const binary = atob(file.content.replace(/\s/g, ""));
-      const bytes = Uint8Array.from(
-        binary,
-        c => c.charCodeAt(0)
-      );
-
-      return output({
-        status: "success",
-        repository: `${OWNER}/${REPO}`,
-        file: file.path,
-        sha: file.sha,
-        content: new TextDecoder().decode(bytes)
-      });
-    }
-
-    // ثبت تغییرات در GitHub
-    if (path === "/github/write") {
-
-      if (request.method !== "POST") {
-        return output({ error: "POST required" }, 405);
-      }
-
-      if (!authorized()) {
-        return output({ error: "Unauthorized" }, 401);
-      }
-
-      if (!env.YASHAR_GITHUB_TOKEN) {
-        return output({ error: "GitHub token missing" }, 500);
-      }
-
-      try {
         const body = await request.json();
 
         const filePath = String(body.path || "");
@@ -227,7 +234,6 @@ export default {
         const apiURL =
           `${GH_API}/repos/${OWNER}/${REPO}/contents/${filePath.split("/").map(encodeURIComponent).join("/")}`;
 
-        // دریافت SHA نسخه قبلی
         const oldResponse = await fetch(
           `${apiURL}?ref=${BRANCH}`,
           { headers: githubHeaders }
@@ -240,12 +246,12 @@ export default {
           sha = oldFile.sha;
         } else if (oldResponse.status !== 404) {
           const error = await oldResponse.json();
+
           return output({
             error: error.message || "Cannot read existing file"
           }, oldResponse.status);
         }
 
-        // تبدیل متن UTF-8 به Base64
         const bytes = new TextEncoder().encode(content);
         let binary = "";
 
@@ -289,30 +295,22 @@ export default {
           commit: result.commit.sha,
           url: result.content.html_url
         });
-
-      } catch (error) {
-        return output({
-          error: error.message
-        }, 500);
-      }
-    }
-
-    // سیستم هوش مصنوعی
-    if (path === "/chat") {
-
-      if (request.method !== "POST") {
-        return output({ error: "POST required" }, 405);
       }
 
-      if (!authorized()) {
-        return output({ error: "Unauthorized" }, 401);
-      }
+      // هوش مصنوعی مدیرعامل
+      if (path === "/chat") {
 
-      if (!env.AI_API_KEY) {
-        return output({ error: "AI_API_KEY missing" }, 500);
-      }
+        if (request.method !== "POST") {
+          return output({ error: "POST required" }, 405);
+        }
 
-      try {
+        if (!authorized()) {
+          return output({ error: "Unauthorized" }, 401);
+        }
+
+        if (!env.AI_API_KEY) {
+          return output({ error: "AI_API_KEY missing" }, 500);
+        }
 
         const body = await request.json();
         const message = String(body.message || "").trim();
@@ -353,7 +351,7 @@ export default {
           {
             method: "POST",
             headers: {
-              "Authorization": "Bearer " + env.AI_API_KEY,
+              "Authorization": `Bearer ${env.AI_API_KEY}`,
               "Content-Type": "application/json"
             },
             body: JSON.stringify({
@@ -385,16 +383,20 @@ export default {
           manager: "YASHAR AI CEO",
           reply
         });
-
-      } catch (error) {
-        return output({
-          error: error.message
-        }, 500);
       }
-    }
 
-    return output({
-      error: "Route not found"
-    }, 404);
+      return output({
+        error: "Route not found"
+      }, 404);
+
+    } catch (error) {
+
+      return output({
+        status: "error",
+        message: "Worker execution error",
+        details: error.message
+      }, 500);
+
+    }
   }
 };
