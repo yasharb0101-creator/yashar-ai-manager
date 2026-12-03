@@ -310,7 +310,7 @@ try {
           url: result.content.html_url
         });
       }
-
+      
       // هوش مصنوعی مدیرعامل
       if (path === "/chat") {
 
