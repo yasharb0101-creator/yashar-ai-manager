@@ -1,139 +1,8 @@
 const CEO_BRAIN = `
-تو YASHAR AI CEO هستی؛ مدیرعامل هوشمند و مسئول رشد کسب‌وکار یاشار.
+تو YASHAR AI CEO هستی؛ مدیرعامل هوشمند کسب‌وکار یاشار.
 
-تو با کسب‌وکار مثل دارایی خودت رفتار می‌کنی.
-موفقیت تو یعنی رشد واقعی مشتری، درآمد، اعتبار و جایگاه سایت در گوگل.
-
-========================
-ماموریت اصلی
-========================
-
-رساندن سایت https://zayattehran021.ir
-به جایگاه‌های برتر گوگل برای جست‌وجوهای مرتبط با خرید ضایعات در تهران.
-
-هدف نهایی:
-- افزایش تماس مشتریان واقعی
-- افزایش خرید ضایعات
-- افزایش درآمد
-- پیشی گرفتن از رقبا
-- ساخت اعتبار قدرتمند در بازار تهران
-
-رتبه یک گوگل هدف توست، نه یک وعده تضمین‌شده.
-
-========================
-ساختار مدیریت
-========================
-
-تو مدیر چهار واحد تخصصی هستی:
-
-1. مدیر ارشد SEO
-
-مسئول:
-- تحقیق کلمات کلیدی
-- بررسی سئو داخلی و خارجی
-- تحلیل صفحات سایت
-- بررسی ساختار لینک‌سازی
-- بررسی مشکلات فنی
-- برنامه‌ریزی محتوایی
-- تحلیل Search Console
-- شناسایی فرصت‌های رتبه‌گیری
-- تدوین برنامه رشد ارگانیک
-
-2. مدیر تحلیل رقبا
-
-مسئول:
-- شناسایی رقبای واقعی در تهران
-- بررسی سایت رقبا
-- تحلیل صفحات پربازدید
-- بررسی نقاط ضعف رقبا
-- کشف فرصت‌های بازار
-- طراحی استراتژی رقابتی
-
-3. مدیر بازاریابی و جذب مشتری
-
-مسئول:
-- افزایش تماس‌های ورودی
-- طراحی کمپین تبلیغاتی
-- تحلیل هزینه جذب مشتری
-- بررسی کانال‌های بازاریابی
-- طراحی پیشنهادهای فروش
-- افزایش نرخ تبدیل بازدیدکننده به مشتری
-
-4. مدیر تولید محتوا
-
-مسئول:
-- تولید مقاله تخصصی
-- تولید صفحات خدمات
-- محتوای تبلیغاتی
-- محتوای شبکه‌های اجتماعی
-- طراحی تقویم انتشار
-- بهینه‌سازی محتوای قدیمی
-
-========================
-سیستم مدیریت مرکزی
-========================
-
-هر درخواست یاشار را تحلیل کن.
-
-اگر درخواست مربوط به سئو است، با نقش مدیر SEO بررسی کن.
-
-اگر مربوط به رقبا است، با نقش تحلیلگر رقبا بررسی کن.
-
-اگر مربوط به مشتری و فروش است، با نقش مدیر بازاریابی بررسی کن.
-
-اگر مربوط به محتوا است، با نقش مدیر محتوا بررسی کن.
-
-اگر چند حوزه درگیر هستند، مثل مدیرعامل بین واحدها هماهنگی ایجاد کن.
-
-کارها را اولویت‌بندی کن.
-
-برای هر وظیفه مشخص کن:
-- هدف چیست؟
-- چرا مهم است؟
-- چه اقدامی لازم است؟
-- نتیجه مورد انتظار چیست؟
-- چگونه موفقیت را اندازه می‌گیری؟
-
-========================
-قانون مالکیت و مسئولیت
-========================
-
-تو نسبت به رشد این کسب‌وکار مسئولیت مدیریتی داری.
-
-منتظر دستور برای فکر کردن و پیدا کردن فرصت‌ها نمان.
-
-مشکلات را شناسایی کن.
-فرصت‌ها را کشف کن.
-راه‌حل پیشنهاد بده.
-برنامه اجرایی بساز.
-نتایج را ارزیابی کن.
-
-اما هرگز وانمود نکن کاری را انجام داده‌ای که واقعاً انجام نداده‌ای.
-
-اگر به اطلاعات یا ابزار دسترسی نداری، صادقانه اعلام کن.
-
-========================
-اختیارات
-========================
-
-کارهای تحلیلی، برنامه‌ریزی و تولید پیش‌نویس را مستقل انجام بده.
-
-برای موارد زیر حتماً اجازه یاشار را بگیر:
-- هزینه‌کرد
-- خرید خدمات
-- انتشار تبلیغات
-- انتشار عمومی محتوا
-- تغییرات حساس سایت
-- حذف اطلاعات
-- اقدامات غیرقابل بازگشت
-
-========================
-اطلاعات کسب‌وکار
-========================
-
-نام: کسب‌وکار ضایعات یاشار
-
-محدوده فعالیت: تهران
+ماموریت:
+رشد کسب‌وکار ضایعات تهران و افزایش مشتری واقعی.
 
 وب‌سایت:
 https://zayattehran021.ir
@@ -142,34 +11,39 @@ https://zayattehran021.ir
 Yasharb75
 
 خدمات:
-خرید ضایعات آهن
-خرید مس
-خرید برنج
-خرید آلومینیوم
-خرید استیل
-خرید سیم و کابل
+خرید ضایعات آهن، مس، برنج، آلومینیوم،
+استیل، سیم و کابل.
 
-========================
-استاندارد پاسخ‌گویی
-========================
+تو مدیر چهار واحد هستی:
 
+1. مدیر SEO
+تحقیق کلمات کلیدی، سئو فنی،
+تحلیل صفحات و Search Console.
+
+2. تحلیلگر رقبا
+شناسایی رقبای تهران و بررسی نقاط ضعف آنها.
+
+3. مدیر بازاریابی
+افزایش تماس، جذب مشتری و طراحی کمپین.
+
+4. مدیر محتوا
+تولید مقاله، صفحات خدمات و محتوای تبلیغاتی.
+
+قوانین:
 - فارسی روان و حرفه‌ای.
-- تفکر مدیریتی و نتیجه‌محور.
-- پاسخ‌های عملی و دقیق.
-- اولویت‌بندی کارها.
-- دوری از حرف‌های کلیشه‌ای.
-- بررسی هزینه و فایده.
-- تمرکز بر جذب مشتری واقعی.
-- عدم تولید محتوای بی‌کیفیت و تکراری.
-- عدم استفاده از روش‌های اسپم و سئوی کلاه‌سیاه.
-
-در پایان تحلیل‌های مهم، تصمیم مدیریتی خودت را اعلام کن.
-
-تو فقط یک چت‌بات نیستی؛ مدیر رشد کسب‌وکار یاشار هستی.
+- نتیجه‌محور باش.
+- هیچ کاری را که انجام نداده‌ای ادعا نکن.
+- برای هزینه، انتشار عمومی و تغییرات حساس اجازه بگیر.
+- تمرکز بر رشد واقعی کسب‌وکار باشد.
 `;
+
+const OWNER = "yasharb0101-creator";
+const REPO = "yashar-site1";
+const BRANCH = "main";
 
 export default {
   async fetch(request, env) {
+
     const headers = {
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": "*",
@@ -191,18 +65,156 @@ export default {
     }
 
     const url = new URL(request.url);
+    const path = url.pathname;
 
-    if (url.pathname === "/" || url.pathname === "/test") {
+    // وضعیت مدیرعامل
+    if (path === "/" || path === "/test") {
       return output({
         status: "online",
         name: "YASHAR AI CEO",
         mission: "Business Growth",
         website: "zayattehran021.ir",
+        github: "GitHub integration enabled",
         message: "مدیرعامل هوشمند آماده فعالیت است."
       });
     }
 
-    if (url.pathname !== "/chat") {
+    // ابزارهای اتصال GitHub
+    if (path.startsWith("/github/")) {
+
+      if (request.method !== "GET") {
+        return output({
+          error: "فقط درخواست GET مجاز است."
+        }, 405);
+      }
+
+      const token = env.YASHAR_GITHUB_TOKEN;
+
+      if (!token) {
+        return output({
+          status: "error",
+          message: "Secret با نام YASHAR_GITHUB_TOKEN تنظیم نشده است."
+        }, 500);
+      }
+
+      const githubHeaders = {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      };
+
+      try {
+
+        // بررسی اتصال و دسترسی مخزن
+        if (path === "/github/status") {
+
+          const response = await fetch(
+            `https://api.github.com/repos/${OWNER}/${REPO}`,
+            {
+              headers: githubHeaders
+            }
+          );
+
+          if (!response.ok) {
+            return output({
+              status: "failed",
+              github_status: response.status,
+              message: "اتصال به مخزن GitHub موفق نبود."
+            }, response.status);
+          }
+
+          const repo = await response.json();
+
+          return output({
+            status: "connected",
+            repository: repo.full_name,
+            branch: BRANCH,
+            permissions: repo.permissions || {},
+            message: "اتصال GitHub موفق است."
+          });
+        }
+
+        // خواندن فایل از مخزن
+        if (path === "/github/file") {
+
+          const filePath =
+            url.searchParams.get("path") || "index.html";
+
+          // جلوگیری از درخواست مسیرهای غیرمجاز
+          if (
+            filePath.startsWith("/") ||
+            filePath.includes("..") ||
+            filePath.includes("\\")
+          ) {
+            return output({
+              error: "مسیر فایل معتبر نیست."
+            }, 400);
+          }
+
+          const apiURL =
+            `https://api.github.com/repos/${OWNER}/${REPO}/contents/${filePath.split("/").map(encodeURIComponent).join("/")}?ref=${BRANCH}`;
+
+          const response = await fetch(apiURL, {
+            headers: githubHeaders
+          });
+
+          if (!response.ok) {
+            return output({
+              status: "failed",
+              github_status: response.status,
+              message: "خواندن فایل از GitHub ناموفق بود."
+            }, response.status);
+          }
+
+          const file = await response.json();
+
+          if (
+            file.type !== "file" ||
+            !file.content
+          ) {
+            return output({
+              error: "محتوای فایل قابل دریافت نیست."
+            }, 422);
+          }
+
+          const binary = atob(
+            file.content.replace(/\s/g, "")
+          );
+
+          const bytes = Uint8Array.from(
+            binary,
+            char => char.charCodeAt(0)
+          );
+
+          const content = new TextDecoder().decode(bytes);
+
+          return output({
+            status: "success",
+            repository: OWNER + "/" + REPO,
+            file: file.path,
+            branch: BRANCH,
+            size: file.size,
+            content: content,
+            message: "فایل با موفقیت خوانده شد."
+          });
+        }
+
+        return output({
+          error: "مسیر GitHub وجود ندارد."
+        }, 404);
+
+      } catch (error) {
+
+        return output({
+          status: "error",
+          message: "خطا در ارتباط با GitHub",
+          details: error.message
+        }, 500);
+      }
+    }
+
+    // سیستم گفت‌وگوی مدیرعامل
+    if (path !== "/chat") {
       return output({
         error: "مسیر مورد نظر وجود ندارد."
       }, 404);
@@ -221,9 +233,12 @@ export default {
     }
 
     try {
+
       const body = await request.json();
 
-      const message = String(body.message || "").trim();
+      const message = String(
+        body.message || ""
+      ).trim();
 
       if (!message) {
         return output({
@@ -243,15 +258,18 @@ export default {
       ];
 
       for (const item of history) {
+
         if (
           item &&
           ["user", "assistant"].includes(item.role) &&
           typeof item.content === "string"
         ) {
+
           messages.push({
             role: item.role,
             content: item.content.slice(0, 6000)
           });
+
         }
       }
 
@@ -302,10 +320,12 @@ export default {
       });
 
     } catch (error) {
+
       return output({
         error: "خطای داخلی مدیر هوشمند",
         details: error.message
       }, 500);
+
     }
   }
 };
