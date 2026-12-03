@@ -114,7 +114,21 @@ export default {
             { headers: githubHeaders }
           );
 
-          const data = await response.json();
+          const raw = await response.text();
+
+let data;
+
+try {
+  data = JSON.parse(raw);
+} catch (error) {
+  return output({
+    status: "error",
+    message: "GitHub returned non-JSON response",
+    github_status: response.status,
+    content_type: response.headers.get("content-type"),
+    details: raw.slice(0, 1000)
+  }, 502);
+}
 
           if (!response.ok) {
             return output({
